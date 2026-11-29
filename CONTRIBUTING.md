@@ -14,9 +14,11 @@ to a merged pull request. The column reference is in [README.md](README.md#colum
 ## Step by step
 
 1. **Fork** this repository and create a branch, or use GitHub's "edit file" button on the file.
-2. **Pick the file**: `transports.tsv` for anything you click at a place (doors, ladders, NPCs,
-   shortcuts, boats), `teleportation_items.tsv`, `teleportation_spells.tsv` or
-   `teleportation_minigames.tsv` for teleports.
+2. **Pick the file**: the most specific one for the kind of route (see the table in
+   [README.md](README.md#the-files)): `agility_shortcuts.tsv` for a shortcut, `npcs.tsv` for an NPC,
+   `boats.tsv`, `charter_ships.tsv`, `fairy_rings.tsv`, `spirit_trees.tsv` and so on, `transports.tsv`
+   for doors, ladders, stairs and caves, and the `teleportation_*.tsv` files for teleports.
+   `node tools/validate.mjs --list files` lists them.
 3. **Collect the details in game** (see [Finding tiles and ids](README.md#finding-tiles-and-ids-in-game)):
    the tile you click from, the tile you land on, the menu option, the name and the id.
 4. **Write the requirements.** This matters most: the walker skips a route for players who do not meet
@@ -65,7 +67,40 @@ A teleport item that needs the item, works up to Wilderness level 20 and is not 
 
     2440 3090 0 → → 2552 2554 2556 → → → → Y → F → 20 → 4 → Ring of dueling: Castle Wars
 
+A fairy ring stop: no Origin, the tile you arrive on, and the code in Display info (fairy_rings.tsv
+columns are Origin, Destination, Skills, Item IDs, Quests, Varbits, Duration, Display info):
+
+    → 2996 3114 0 → → → → → 5 → AIQ
+
+A new fairy ring: just its own tile, Destination and Display info empty:
+
+    2412 4434 0 → → → → → → 5
+
+A spirit tree: a boarding row by the tree (with the menu), and the tree as a stop (with its menu line):
+
+    2543 3167 0 → → Travel;Spirit Tree;1293 → → Tree Gnome Village
+    → 3185 3508 0 → → → Tree Gnome Village;The Grand Tree → → 2 → 4: Grand Exchange
+
+A charter ship to Catherby for 460 coins (charter_ships.tsv puts the fare straight after the menu):
+
+    2674 3141 0 → 2792 3417 1 → Charter;Trader Crewmember;9318 → 460 Coins → → → 6 → Catherby
+
 The README has the same examples with real tabs, ready to copy.
+
+## Networks: fairy rings, spirit trees and the like
+
+Network files (fairy rings, spirit trees, gnome gliders, quetzals, hot air balloons, magic mushtrees,
+Wilderness obelisks and the Kourend minecarts) have two kinds of row instead of trips:
+
+- a **boarding row**: Origin filled, Destination empty, with the menu option where the file has one
+  (a fairy ring's row is just its tile);
+- a **stop row**: Destination filled, Origin empty, with the Display info the walker picks it by (a
+  fairy ring code, a spirit tree menu line, a glider destination). No menu and no fare on a stop row.
+
+The walker joins every boarding row to every stop row of the file, so adding one stop makes it
+reachable from every existing ring or tree. Requirements on either row apply to the trip. A fairy
+ring code is three capital letters, A-D then I-L then P-S; the Dramen or Lunar staff is handled by the
+walker, so do not put it in Item IDs.
 
 ## What makes a good pull request
 

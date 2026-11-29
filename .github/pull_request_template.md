@@ -10,6 +10,8 @@
 
 - [ ] I used every route in game, from the tiles written in the file.
 - [ ] Requirements are filled in: skills, quests, items, members, and the Wilderness level for teleports.
+- [ ] Each route is in the most specific file for its kind (shortcuts in agility_shortcuts.tsv, fairy ring stops in fairy_rings.tsv, and so on).
+- [ ] Network rows (fairy rings, spirit trees and the like) are boarding rows (Origin only) or stop rows (Destination only, with the code or menu line in Display info).
 - [ ] Routes that work both ways have a line each way.
 - [ ] `node tools/validate.mjs` passes.
 - [ ] This only adds routes (or I explained above what an existing one gets wrong).

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Checks the four walker data files the way the Project X site and client read them.
+// Checks the walker data files the way the Project X site and client read them.
 //
 //   node tools/validate.mjs                 check every file (exit code 1 when anything is wrong)
 //   node tools/validate.mjs --list quests   print the quest names the walker knows
-//                              (also: skills, spells, minigames, unlocks, columns)
+//                              (also: skills, spells, minigames, balloons, unlocks, files, columns)
 //
 // The rules themselves are in tools/rules.mjs, a generated copy of the site's own rules.
 // No dependencies: Node 18 or newer is all it needs.
@@ -14,6 +14,8 @@ import { fileURLToPath } from "node:url";
 
 import {
   checkFile,
+  FILE_SPECS,
+  KNOWN_BALLOONS,
   KNOWN_MINIGAMES,
   KNOWN_SPELLS,
   QUEST_NAMES,
@@ -39,6 +41,8 @@ if (args[0] === "--list") {
     spells: KNOWN_SPELLS,
     minigames: KNOWN_MINIGAMES,
     unlocks: UNLOCKS,
+    balloons: KNOWN_BALLOONS,
+    files: WALKER_FILES.map((f) => `${f}.tsv: ${FILE_SPECS[f].title}`),
     columns: WALKER_FILES.map((f) => `${f}.tsv: ${WALKER_COLUMNS[f].join(" | ")}`),
   };
   const list = lists[args[1]];

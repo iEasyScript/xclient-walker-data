@@ -1,0 +1,3 @@
+# Origin	Destination	menuOption menuTarget objectID	Skills	Quests	Varbits	Duration	Display info
+# Spirit trees. See README.md for the columns and an example.
+# Network file: a row with only an Origin is a place you board, a row with only a Destination is a stop.

@@ -69,6 +69,14 @@ var walker_names_default = {
     "Tithe Farm",
     "Trouble Brewing",
     "TzHaar Fight Pit"
+  ],
+  balloons: [
+    "Castle Wars",
+    "Crafting Guild",
+    "Entrana",
+    "Grand Tree",
+    "Taverley",
+    "Varrock"
   ]
 };
 
@@ -298,22 +306,166 @@ var walker_quests_default = [
 ];
 
 // src/lib/walker-tsv.ts
-var WALKER_FILES = ["transports", "teleportation_items", "teleportation_spells", "teleportation_minigames"];
-var WALKER_HEADERS = {
-  transports: "# Origin	Destination	menuOption menuTarget objectID	Skills	Item IDs	Currency	Quests	Varbits	Varplayers	isMembers	Duration	Display info	Consumable	Forbidden Item IDs",
-  teleportation_items: "# Destination	Skills	Item IDs	Quests	Varbits	Varplayers	isMembers	Consumable	Wilderness level	Duration	Display info	Unlocks",
-  teleportation_spells: "# Destination	Skills	Quests	Wilderness level	Varbits	Varplayers	isMembers	Duration	Display info	Item IDs",
+var OVERLAY_BASE_FILES = ["transports", "teleportation_items", "teleportation_spells", "teleportation_minigames"];
+var WALKER_FILES = [
+  ...OVERLAY_BASE_FILES,
+  "agility_shortcuts",
+  "boats",
+  "canoes",
+  "charter_ships",
+  "ships",
+  "fairy_rings",
+  "gnome_gliders",
+  "minecarts",
+  "spirit_trees",
+  "quetzals",
+  "teleportation_levers",
+  "teleportation_portals",
+  "wilderness_obelisks",
+  "magic_carpets",
+  "hot_air_balloons",
+  "magic_mushtrees",
+  "npcs"
+];
+var T = (header, title, more = {}) => ({
+  header,
+  kind: "T",
+  shapes: ["OD"],
+  radius: 0,
+  displayRequired: [],
+  unread: {},
+  title,
+  ...more
+});
+var PAIRS = ["O", "D"];
+var FILE_SPECS = {
+  transports: T(
+    "# Origin	Destination	menuOption menuTarget objectID	Skills	Item IDs	Currency	Quests	Varbits	Varplayers	isMembers	Duration	Display info	Consumable	Forbidden Item IDs",
+    "Doors, ladders, stairs, caves and other things you click"
+  ),
+  teleportation_items: {
+    header: "# Destination	Skills	Item IDs	Quests	Varbits	Varplayers	isMembers	Consumable	Wilderness level	Duration	Display info	Unlocks",
+    kind: "I",
+    shapes: ["D"],
+    radius: 0,
+    displayRequired: [],
+    unread: {},
+    title: "Teleport items"
+  },
+  teleportation_spells: {
+    header: "# Destination	Skills	Quests	Wilderness level	Varbits	Varplayers	isMembers	Duration	Display info	Item IDs",
+    kind: "S",
+    shapes: ["D"],
+    radius: 0,
+    displayRequired: ["D"],
+    unread: {},
+    title: "Teleport spells"
+  },
   // The walker's minigames file has no "# " before its header; its loader takes either.
-  teleportation_minigames: "Destination	Skills	Quests	isMembers	Varbits	Varplayers	Wilderness level	Duration	Display info"
+  teleportation_minigames: {
+    header: "Destination	Skills	Quests	isMembers	Varbits	Varplayers	Wilderness level	Duration	Display info",
+    kind: "M",
+    shapes: ["D"],
+    radius: 0,
+    displayRequired: ["D"],
+    unread: {},
+    title: "Minigame teleports"
+  },
+  // "Display Info" with a capital I: the walker does not read it here, so it is only a note.
+  agility_shortcuts: T(
+    "# Origin	Destination	menuOption menuTarget objectID	Skills	Item IDs	Quests	Varbits	Duration	Display Info	Varplayers",
+    "Agility shortcuts",
+    { unread: { "Display Info": "note" } }
+  ),
+  boats: T(
+    "# Origin	Destination	menuOption menuTarget objectID	Skills	Item IDs	Currency	Quests	Varbits	Duration	Display info",
+    "Boats and boat NPCs"
+  ),
+  // "Quest", not "Quests": the walker does not read that column here, so it must stay empty.
+  canoes: T(
+    "# Origin	Destination	menuOption menuTarget objectID	Skills	Item IDs	Quest	Duration	Display info",
+    "Canoe stations (Display info: the station to paddle to)",
+    { displayRequired: ["OD"], unread: { Quest: "unused" } }
+  ),
+  charter_ships: T(
+    "# Origin	Destination	menuOption menuTarget objectID	Currency	Quests	Varbits	Duration	Display info	Skills",
+    "Charter ships (Display info: the port on the charter map)",
+    { displayRequired: ["OD"] }
+  ),
+  ships: T(
+    "# Origin	Destination	menuOption menuTarget objectID	Skills	Currency	Quests	isMembers	Duration	Display info",
+    "Ships with a fixed route"
+  ),
+  fairy_rings: T(
+    "# Origin	Destination	Skills	Item IDs	Quests	Varbits	Duration	Display info",
+    "Fairy rings (a ring's own tile, or a destination with its code)",
+    { shapes: PAIRS, displayRequired: ["D"] }
+  ),
+  gnome_gliders: T(
+    "# Origin	Destination	menuOption menuTarget objectID	Quests	Duration	Display info",
+    "Gnome gliders",
+    { shapes: PAIRS, radius: 6, displayRequired: ["D"] }
+  ),
+  minecarts: T(
+    "# Origin	Destination	menuOption menuTarget objectID	Skills	Currency	Quests	Duration	Display info	Varbits",
+    "Minecarts (a direct trip, or a stop on the Kourend network)",
+    { shapes: ["OD", "O", "D"], displayRequired: ["D"] }
+  ),
+  spirit_trees: T(
+    "# Origin	Destination	menuOption menuTarget objectID	Skills	Quests	Varbits	Duration	Display info",
+    "Spirit trees",
+    { shapes: PAIRS, radius: 5, displayRequired: ["D"] }
+  ),
+  quetzals: T("# Origin	Destination	Skills	Quests	Varbits	Duration	Display info", "Quetzal transport (Varlamore)", {
+    shapes: PAIRS,
+    radius: 6,
+    displayRequired: ["D"]
+  }),
+  // "Info", not "Display info": a note only.
+  teleportation_levers: T(
+    "# Origin	Destination	menuOption menuTarget objectID	Skills	Quests	Duration	Info",
+    "Teleport levers",
+    { unread: { Info: "note" } }
+  ),
+  teleportation_portals: T(
+    "# Origin	Destination	menuOption menuTarget objectID	Skills	Quests	Varbits	Duration	isMembers	Display info	Forbidden Item IDs",
+    "Portals"
+  ),
+  wilderness_obelisks: T(
+    "# Origin	Destination	menuOption menuTarget objectID	Skills	Quests	Duration	Display info",
+    "Wilderness obelisks",
+    { shapes: PAIRS }
+  ),
+  magic_carpets: T(
+    "# Origin	Destination	menuOption menuTarget objectID	Currency	Quests	Duration	Display info	Varbits",
+    "Magic carpets (Display info: the dialog option)",
+    { displayRequired: ["OD"] }
+  ),
+  hot_air_balloons: T(
+    "# Origin	Destination	menuOption menuTarget objectID	Item IDs	Varbits	Duration	Display info	Consumable",
+    "Hot air balloons",
+    { shapes: PAIRS, radius: 7, displayRequired: ["D"] }
+  ),
+  magic_mushtrees: T(
+    "# Origin	Destination	menuOption menuTarget objectID	Duration	Display info",
+    "Magic mushtrees (Fossil Island)",
+    { shapes: PAIRS, radius: 5, displayRequired: ["D"] }
+  ),
+  npcs: T(
+    "# Origin	Destination	menuOption menuTarget objectID	Skills	Item IDs	Quests	Varbits	isMembers	Duration	Display info",
+    "NPCs who take you somewhere"
+  )
 };
+var WALKER_HEADERS = Object.fromEntries(
+  WALKER_FILES.map((f) => [f, FILE_SPECS[f].header])
+);
 function headerColumns(header) {
   return header.replace(/^# ?/, "").split("	");
 }
 var WALKER_COLUMNS = Object.fromEntries(
   WALKER_FILES.map((f) => [f, headerColumns(WALKER_HEADERS[f])])
 );
-var REQUIRED_COLUMNS = {
-  transports: ["Origin", "Destination", "menuOption menuTarget objectID"],
+var TELEPORT_REQUIRED = {
   // Without the item, a teleport item row would be a free teleport for everyone. Every teleport needs
   // its Wilderness level: the walker only offers a teleport where the player's Wilderness level is at
   // most that number, so an empty one (read as -1) means the teleport is never used.
@@ -325,8 +477,11 @@ var REQUIRED_COLUMNS = {
 var REQUIRED_HELP = {
   "Wilderness level": "Wilderness level is required for teleports: the walker never uses a teleport without it. Use 20 for most teleports, 30 for those that work up to level 30, or 0 if it does not work in the Wilderness at all."
 };
+var FAIRY_CODE = /^[A-D][I-L][P-S]$/;
+var FAIRY_HOUSE_CODE = "DIQ";
 var KNOWN_SPELLS = walker_names_default.spells;
 var KNOWN_MINIGAMES = walker_names_default.minigames;
+var KNOWN_BALLOONS = walker_names_default.balloons;
 var SPELL_KEYS = new Set(KNOWN_SPELLS.map((n) => n.toLowerCase()));
 var MINIGAME_KEYS = new Set(KNOWN_MINIGAMES.map((n) => n.toLowerCase()));
 function nameKey(displayInfo) {
@@ -534,20 +689,31 @@ function checkCell(file, column, value) {
         if (!UNLOCKS.includes(u)) return `"${u}" is not an unlock the walker knows (${UNLOCKS.join(", ")}).`;
       }
       return null;
-    default:
+    default: {
+      const unread = FILE_SPECS[file].unread[column];
+      if (unread === "note") return value.length > LIMITS.maxDisplay ? `${column} is longer than ${LIMITS.maxDisplay} characters.` : null;
+      if (unread === "unused") return `The walker does not read the "${column}" column of ${file}.tsv, so a value there would be ignored: leave it empty.`;
       return `${column} is not a column of ${file}.tsv.`;
+    }
   }
 }
 function norm(s) {
   return (s ?? "").trim().replace(/\s+/g, " ").toLowerCase();
 }
-function identityOf(kind, cells) {
+function identityOf(kind, cells, file = "transports") {
   switch (kind) {
     case "T": {
       const origin = norm(cells.Origin);
-      const menu = (cells[MENU_COLUMN] ?? "").split(";");
-      if (!origin || menu.length !== 3) return null;
-      return ["T", origin, norm(menu[0]), norm(menu[1]), norm(menu[2]), norm(cells["Display info"])].join("|");
+      const dest = norm(cells.Destination);
+      const menuCell = cells[MENU_COLUMN] ?? "";
+      const menu = menuCell.split(";");
+      if (origin && dest) {
+        if (menu.length !== 3) return null;
+        return ["T", origin, norm(menu[0]), norm(menu[1]), norm(menu[2]), norm(cells["Display info"])].join("|");
+      }
+      if (origin) return ["P", file, "O", origin, norm(menuCell)].join("|");
+      if (dest) return ["P", file, "D", norm(cells["Display info"]) || dest].join("|");
+      return null;
     }
     case "I": {
       const items = norm(cells["Item IDs"]);
@@ -562,12 +728,9 @@ function identityOf(kind, cells) {
     }
   }
 }
-var FILE_KIND = {
-  transports: "T",
-  teleportation_items: "I",
-  teleportation_spells: "S",
-  teleportation_minigames: "M"
-};
+var FILE_KIND = Object.fromEntries(
+  WALKER_FILES.map((f) => [f, FILE_SPECS[f].kind])
+);
 function cellsOf(columns, line) {
   const cells = splitCells(line.replace(/\r$/, ""));
   const out = {};
@@ -577,7 +740,62 @@ function cellsOf(columns, line) {
   return out;
 }
 function lineIdentity(file, line) {
-  return identityOf(FILE_KIND[file], cellsOf(WALKER_COLUMNS[file], line));
+  return identityOf(FILE_KIND[file], cellsOf(WALKER_COLUMNS[file], line), file);
+}
+function rowShape(cells) {
+  const o = !!cells.Origin;
+  const d = !!cells.Destination;
+  return o && d ? "OD" : o ? "O" : d ? "D" : null;
+}
+var SHAPE_TEXT = {
+  OD: "a trip from one tile to another (Origin and Destination)",
+  O: "a place you board (Origin only, Destination empty)",
+  D: "a destination (Destination only, Origin empty)"
+};
+function shapeErrors(file, map) {
+  const spec = FILE_SPECS[file];
+  const columns = WALKER_COLUMNS[file];
+  const shape = rowShape(map);
+  if (!shape) return ["Origin or Destination is required."];
+  if (!spec.shapes.includes(shape)) {
+    return [`${file}.tsv rows are ${spec.shapes.map((s) => SHAPE_TEXT[s]).join(", or ")}; this row is ${SHAPE_TEXT[shape]}.`];
+  }
+  const errors = [];
+  if (shape === "O" && !columns.slice(columns.indexOf("Destination") + 1).some((c) => map[c])) {
+    errors.push(
+      "A boarding row needs something after its empty Destination column (the Duration, or the menu): the walker reads a row that ends at its Origin as having no destination."
+    );
+  }
+  const hasMenu = columns.includes(MENU_COLUMN);
+  if (shape !== "D" && hasMenu && !map[MENU_COLUMN]) errors.push(`${MENU_COLUMN} is required in ${file}.tsv.`);
+  if (shape === "D" && map[MENU_COLUMN]) {
+    errors.push("A destination row has no menu: the walker clicks the menu of the row where you board. Leave it empty.");
+  }
+  if (shape === "D" && map.Currency) {
+    errors.push("A destination row cannot carry the fare: the walker only reads it from the row where you board. Put it there.");
+  }
+  if (spec.displayRequired.includes(shape) && !map["Display info"]) {
+    errors.push(
+      shape === "D" ? `Display info is required on a ${file}.tsv destination row: the walker picks the destination by it.` : `Display info is required in ${file}.tsv: the walker picks the destination by it.`
+    );
+  }
+  const display = map["Display info"] ?? "";
+  if (file === "fairy_rings") {
+    if (shape === "O" && display) {
+      errors.push("Leave Display info empty on a fairy ring's own row: the code goes on the destination row.");
+    }
+    if (shape === "D" && display) {
+      if (!FAIRY_CODE.test(display)) {
+        errors.push(`"${display}" is not a fairy ring code. A code is three capital letters: A-D, then I-L, then P-S, like "AIQ".`);
+      } else if (display === FAIRY_HOUSE_CODE) {
+        errors.push("DIQ goes to your own house, which the walker handles by itself.");
+      }
+    }
+  }
+  if (file === "hot_air_balloons" && shape === "D" && display && KNOWN_BALLOONS.length > 0 && !KNOWN_BALLOONS.includes(display)) {
+    errors.push(`"${display}" is not a balloon destination the walker has a button for (${KNOWN_BALLOONS.join(", ")}).`);
+  }
+  return errors;
 }
 function canonicalLine(line) {
   return splitCells(line.replace(/\r$/, "")).join("	");
@@ -600,7 +818,8 @@ function checkLine(file, raw) {
     map[c] = i < cells.length ? cells[i] : "";
   });
   const errors = [];
-  for (const c of REQUIRED_COLUMNS[file]) if (!map[c]) errors.push(REQUIRED_HELP[c] ?? `${c} is required in ${file}.tsv.`);
+  if (FILE_SPECS[file].kind === "T") errors.push(...shapeErrors(file, map));
+  for (const c of TELEPORT_REQUIRED[file] ?? []) if (!map[c]) errors.push(REQUIRED_HELP[c] ?? `${c} is required in ${file}.tsv.`);
   for (const c of columns) {
     if (!map[c]) continue;
     const e = checkCell(file, c, map[c]);
@@ -657,15 +876,19 @@ function checkFile(file, text) {
   return { headerOk: true, lines, issues };
 }
 export {
+  FAIRY_CODE,
+  FAIRY_HOUSE_CODE,
   FILE_KIND,
+  FILE_SPECS,
+  KNOWN_BALLOONS,
   KNOWN_MINIGAMES,
   KNOWN_SPELLS,
   LIMITS,
   MAX_ENTRIES,
   MENU_COLUMN,
+  OVERLAY_BASE_FILES,
   QUEST_NAMES,
   QUEST_STATES,
-  REQUIRED_COLUMNS,
   SPECIAL_LEVELS,
   UNLOCKS,
   WALKER_COLUMNS,
@@ -687,5 +910,6 @@ export {
   isSkippedLine,
   lineIdentity,
   nameKey,
+  rowShape,
   splitCells
 };

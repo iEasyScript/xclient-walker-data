@@ -1,14 +1,15 @@
 # Project X walker data
 
-Routes for the web walker in the Project X client: doors, ladders, stairs, cave entrances, NPCs who take
-you somewhere, teleport items, teleport spells and minigame teleports that the walker does not know yet.
+Routes for the web walker in the Project X client that it does not know yet: doors, ladders, stairs,
+cave entrances, agility shortcuts, NPCs, boats, fairy rings, spirit trees and every other kind of travel
+the walker uses, plus teleport items, spells and minigame teleports.
 
 Anyone can suggest a route by opening a pull request. Once it is merged into `main`, every Project X
 player's walker can use it within a few minutes, with no client update.
 
 ## How a route reaches players
 
-1. You add a line to one of the four files below and open a pull request.
+1. You add a line to one of the files below and open a pull request.
 2. A check runs on the pull request (`node tools/validate.mjs`). It reads every line exactly the way the
    client does and tells you what is wrong, line by line.
 3. A Project X reviewer looks at it and merges it into `main`.
@@ -26,19 +27,65 @@ a reviewer will sort it out.
 
 ## The files
 
-| File | What goes in it |
-|---|---|
-| `transports.tsv` | Doors, gates, ladders, stairs, trapdoors, caves, agility shortcuts, boats and NPCs: anything you click at one place that takes you to another. |
-| `teleportation_items.tsv` | Items that teleport you: jewellery, tablets, capes, scrolls. |
-| `teleportation_spells.tsv` | Teleport spells. |
-| `teleportation_minigames.tsv` | Teleports from the minigame grouping tab. |
+There is one file per kind of route, the same files the walker itself is built from. Use the most
+specific one: an agility shortcut goes in `agility_shortcuts.tsv`, not `transports.tsv`, so the walker
+treats it as one (players can turn some kinds off, and some are costed differently).
+
+| File | What goes in it | Rows |
+|---|---|---|
+| `transports.tsv` | Doors, gates, ladders, stairs, trapdoors, caves: anything you click at one place that takes you to another. | trips |
+| `agility_shortcuts.tsv` | Agility shortcuts (and grapple shortcuts: give them a Ranged or Strength level). | trips |
+| `npcs.tsv` | NPCs who take you somewhere through their dialog. | trips |
+| `boats.tsv` | Boats and boat NPCs between two places. | trips |
+| `ships.tsv` | Ships on a fixed route with a fare. | trips |
+| `charter_ships.tsv` | Charter ships: one row per port you can charter to. | trips |
+| `canoes.tsv` | Canoe stations: one row per station you can paddle to. | trips |
+| `magic_carpets.tsv` | Magic carpet rides. | trips |
+| `teleportation_levers.tsv` | Levers that teleport you. | trips |
+| `teleportation_portals.tsv` | Portals you walk through or enter. | trips |
+| `minecarts.tsv` | Minecarts: a direct trip, or a stop on a network like Kourend's. | trips or network |
+| `fairy_rings.tsv` | Fairy rings. | network |
+| `spirit_trees.tsv` | Spirit trees. | network |
+| `gnome_gliders.tsv` | Gnome gliders. | network |
+| `quetzals.tsv` | Quetzal transport in Varlamore. | network |
+| `hot_air_balloons.tsv` | Hot air balloons. | network |
+| `magic_mushtrees.tsv` | Magic mushtrees on Fossil Island. | network |
+| `wilderness_obelisks.tsv` | Wilderness obelisks. | network |
+| `teleportation_items.tsv` | Items that teleport you: jewellery, tablets, capes, scrolls. | teleports |
+| `teleportation_spells.tsv` | Teleport spells. | teleports |
+| `teleportation_minigames.tsv` | Teleports from the minigame grouping tab. | teleports |
 
 Every file is tab-separated. The first line is the header and must stay exactly as it is. Lines that
 start with `#` are comments: use them to say what a group of routes is. One route per line, columns
 separated by **one tab each**, in the header's order. Empty columns are just two tabs in a row, and you
-can leave off empty columns at the end of a line.
+can leave off empty columns at the end of a line. `node tools/validate.mjs --list columns` prints every
+file's columns.
 
-Routes go one way. For a door you can use from both sides, add two lines: one each way.
+### Trips
+
+A trip row has both an **Origin** and a **Destination**: click at the origin, arrive at the destination.
+Trips go one way. For a door you can use from both sides, add two lines: one each way.
+
+### Networks
+
+Fairy rings, spirit trees, gliders, quetzals, balloons, mushtrees, obelisks and the Kourend minecarts
+are networks: from any stop you can go to any other. Instead of one row per pair of stops, a network
+file has two kinds of row:
+
+- a **boarding row** has an **Origin** and an empty Destination: where you stand to use it (the fairy
+  ring's tile, the tiles around a spirit tree), with the menu option to click where the file has one;
+- a **stop row** has a **Destination** and an empty Origin: where the network drops you, with the
+  **Display info** the walker picks it by (a fairy ring code like `AIQ`, a spirit tree's menu line like
+  `4: Grand Exchange`, a glider's destination name).
+
+The walker joins every boarding row of a file to every stop row of the same file, the built-in ones
+included, so one new stop row makes that stop reachable from every ring or tree. A pair takes the menu
+and the fare from the boarding row, the destination to pick from the stop row, and the skills, quests,
+items, varbits and varplayers of both. Some files skip stops close to the boarding tile, so a tree does
+not "travel" to itself: gliders and quetzals within 6 tiles, spirit trees and mushtrees within 5,
+balloons within 7.
+
+A stop row never has a menu or a fare (the walker would ignore them): put those on the boarding row.
 
 ### Tiles
 
@@ -126,6 +173,80 @@ An NPC who takes you to two places, picked in the dialog (two routes, one per pi
 | Duration | | Ticks the teleport takes. |
 | Display info | yes | The minigame's name as the grouping tab lists it. Run `node tools/validate.mjs --list minigames`. |
 
+### The other trip files
+
+`agility_shortcuts.tsv`, `npcs.tsv`, `boats.tsv`, `ships.tsv`, `charter_ships.tsv`, `canoes.tsv`,
+`magic_carpets.tsv`, `teleportation_levers.tsv` and `teleportation_portals.tsv` have trip rows like
+`transports.tsv`, each with its own set of the same columns (see its header, or
+`node tools/validate.mjs --list columns`). The columns mean the same everywhere. A few things differ:
+
+| File | Notes |
+|---|---|
+| `agility_shortcuts.tsv` | Its last-but-one column is `Display Info` with a capital I. The walker does not read it, so it is only a note. A Ranged or Strength level makes it a grapple shortcut. |
+| `teleportation_levers.tsv` | Its `Info` column is only a note. |
+| `canoes.tsv` | **Display info is required**: the station to paddle to, as the canoe menu names it. The `Quest` column (not `Quests`) is not read by the walker, so leave it empty. |
+| `charter_ships.tsv` | **Display info is required**: the port, as the charter map names it. |
+| `magic_carpets.tsv` | **Display info is required**: the rug merchant's dialog option. |
+| `ships.tsv`, `npcs.tsv`, `teleportation_portals.tsv` | Have `isMembers`. Portals also have `Forbidden Item IDs`. |
+
+### Network files
+
+| File | Columns | Boarding row | Stop row |
+|---|---|---|---|
+| `fairy_rings.tsv` | Origin, Destination, Skills, Item IDs, Quests, Varbits, Duration, Display info | The ring's own tile. Leave Display info empty. | The tile you arrive on, and the ring's **code** in Display info: three capital letters, A-D then I-L then P-S, like `AIQ`. Not `DIQ` (your house, which the walker handles by itself). |
+| `spirit_trees.tsv` | Origin, Destination, menuOption menuTarget objectID, Skills, Quests, Varbits, Duration, Display info | The tiles you can click the tree from, with `Travel;Spirit Tree;id`. | The tile you arrive on, and the menu line, like `4: Grand Exchange`. |
+| `gnome_gliders.tsv` | Origin, Destination, menuOption menuTarget objectID, Quests, Duration, Display info | Where you talk to the glider pilot, with the menu. | The landing tile, and the destination name as the glider menu shows it, like `Ta Quir Priw`. |
+| `quetzals.tsv` | Origin, Destination, Skills, Quests, Varbits, Duration, Display info | Where you talk to Renu. | The landing tile, and the name on the quetzal map, like `Aldarin`. |
+| `hot_air_balloons.tsv` | Origin, Destination, menuOption menuTarget objectID, Item IDs, Varbits, Duration, Display info, Consumable | The basket tiles, with the menu. | The landing tile, and one of the destinations the walker has a button for: `node tools/validate.mjs --list balloons`. |
+| `magic_mushtrees.tsv` | Origin, Destination, menuOption menuTarget objectID, Duration, Display info | The mushtree tiles, with the menu. | The landing tile, and the menu line, like `2. Verdant Valley`. |
+| `wilderness_obelisks.tsv` | Origin, Destination, menuOption menuTarget objectID, Skills, Quests, Duration, Display info | The tiles around the obelisk, with the menu. | The tile you arrive on. Display info is an optional label. |
+| `minecarts.tsv` | Origin, Destination, menuOption menuTarget objectID, Skills, Currency, Quests, Duration, Display info, Varbits | Where you board, with the menu and the fare. | The tile you arrive on, and the menu line, like `1: Arceuus`. |
+
+Minecarts also take ordinary trip rows (both tiles), for single carts like the Grand Exchange trapdoor.
+
+These examples show the format; always take your tiles and ids from the game.
+
+A fairy ring stop (code AIQ, Mudskipper Point), reachable from every ring once added. The Dramen or
+Lunar staff is handled by the walker itself, so do not list it in Item IDs:
+
+```tsv
+	2996 3114 0					5	AIQ
+```
+
+A new fairy ring, so every code can be dialled from it (the ring's own tile, nothing else):
+
+```tsv
+2412 4434 0						5
+```
+
+A spirit tree: two boarding tiles beside the tree, and the tree as a stop (both need Tree Gnome
+Village; the stop also needs The Grand Tree, as the tree network does):
+
+```tsv
+2543 3167 0		Travel;Spirit Tree;1293		Tree Gnome Village
+2544 3167 0		Travel;Spirit Tree;1293		Tree Gnome Village
+	3185 3508 0			Tree Gnome Village;The Grand Tree		2	4: Grand Exchange
+```
+
+A charter ship from Port Khazard to Catherby for 460 coins (charter_ships.tsv: the fare comes before
+the quests here, and Display info is the port on the charter map):
+
+```tsv
+2674 3141 0	2792 3417 1	Charter;Trader Crewmember;9318	460 Coins			6	Catherby
+```
+
+A boat NPC who takes you over once you have finished a quest (boats.tsv):
+
+```tsv
+2720 3301 0	2782 3273 0	Travel;Holgart;7789				Sea Slug		9
+```
+
+An agility shortcut that needs 70 Agility (agility_shortcuts.tsv, with a note in Display Info):
+
+```tsv
+3120 3200 0	3124 3200 0	Squeeze-through;Crevice;12345	70 Agility				4	Crevice north of the river
+```
+
 ## Requirements
 
 Fill in everything a route needs. The walker skips a route for players who do not meet its requirements
@@ -147,7 +268,7 @@ and finds another way, so a missing requirement sends players to a door they can
 
 These show the columns; the ids and tiles are made up, so always take yours from the game.
 
-An agility shortcut that needs 70 Agility (members only):
+A passage in transports.tsv that needs 70 Agility (members only). Real agility shortcuts go in agility_shortcuts.tsv: see the example above.
 
 ```tsv
 3120 3200 0	3124 3200 0	Squeeze-through;Crevice;12345	70 Agility						Y	4
@@ -216,7 +337,7 @@ You need [Node.js](https://nodejs.org) 18 or newer, nothing else.
 
 ```sh
 node tools/validate.mjs                  # check every file
-node tools/validate.mjs --list quests    # quest names the walker knows (also: skills, spells, minigames, unlocks, columns)
+node tools/validate.mjs --list quests    # quest names the walker knows (also: skills, spells, minigames, balloons, unlocks, files, columns)
 node --test tools/validate.test.mjs      # check the validator itself
 ```
 

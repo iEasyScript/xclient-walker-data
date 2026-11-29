@@ -37,3 +37,21 @@ test("characters that end a line for the client, and numbers with leading zeros,
   assert.equal(checkLine("transports", DOOR.replace("3238", "03238")).ok, false);
   assert.equal(checkLine("transports", DOOR.replace("38426", "038426")).ok, false);
 });
+
+test("fairy rings: a ring's tile, or a destination with a code the walker can dial", () => {
+  assert.equal(checkLine("fairy_rings", "2996 3114 0\t\t\t\t\t\t5").ok, true);
+  assert.equal(checkLine("fairy_rings", "\t2996 3114 0\t\t\t\t\t5\tAIQ").ok, true);
+  assert.equal(checkLine("fairy_rings", "\t2996 3114 0\t\t\t\t\t5\tAIZ").ok, false);
+  assert.equal(checkLine("fairy_rings", "\t2996 3114 0\t\t\t\t\t5").ok, false);
+  assert.equal(checkLine("fairy_rings", "2996 3114 0\t2997 3114 0\t\t\t\t\t5\tAIQ").ok, false);
+});
+
+test("network stops need the option to pick, and no fare", () => {
+  assert.equal(checkLine("spirit_trees", "\t3185 3508 0\t\t\tTree Gnome Village\t\t2\t4: Grand Exchange").ok, true);
+  assert.equal(checkLine("spirit_trees", "\t3185 3508 0\t\t\tTree Gnome Village\t\t2").ok, false);
+  assert.equal(checkLine("minecarts", "\t1670 3833 0\t\t\t20 Coins\t\t5\t1: Arceuus").ok, false);
+});
+
+test("a boarding row that ends at its Origin is refused", () => {
+  assert.equal(checkLine("fairy_rings", "2412 4434 0").ok, false);
+});
