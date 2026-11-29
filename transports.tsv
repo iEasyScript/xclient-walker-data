@@ -1,0 +1,24 @@
+# Origin	Destination	menuOption menuTarget objectID	Skills	Item IDs	Currency	Quests	Varbits	Varplayers	isMembers	Duration	Display info	Consumable	Forbidden Item IDs
+# Doors, ladders, stairs, cave entrances, NPCs and other things you click to travel.
+# One route per line, columns separated by single tabs. See README.md for every column.
+# Routes go one way: add a second line for the way back.
+# Death's Domain (Lumbridge graveyard)
+3238 3194 0	3171 5726 0	Enter;Death's Domain;38426								2
+3171 5726 0	3238 3194 0	Use;Portal;39549								2
+# Tempoross Cove, rope ladder onto the lobby boat
+3137 2840 0	3134 2840 0	Climb;Rope ladder;41305	35 Fishing							2
+# Spiral staircase at 2761 4682
+2761 4682 0	2762 4682 1	Climb-up;Staircase;16671								1
+# Kruk's Dungeon, Ape Atoll (Monkey Madness II): Jungle Grass entrance, upper dungeon obstacles,
+# Hole 2 down to the Maniacal monkey caves, and the ropes back up from the caves and from the
+# tunnels that dodgy ground drops you into. Player-reported, accepted 27 November 2026.
+2714 2787 0	2509 9173 1	Investigate;Jungle Grass;28810				Monkey Madness II			Y	2	Yes	
+2513 9141 1	2513 9137 1	Climb;Wall support;28756				Monkey Madness II			Y	8		
+2515 9135 1	2520 9135 1	Walk-across;Rocky ledge;28757				Monkey Madness II			Y	13		
+2543 9148 1	2545 9148 1	Pass;Pressure pad;28758				Monkey Madness II			Y	1		
+2554 9152 1	2558 9152 1	Squeeze-through;Hole;28764				Monkey Madness II			Y	5		
+2560 9156 1	2567 9156 1	Walk-on;Log balance;28763				Monkey Madness II			Y	7		
+2574 9164 1	2574 9166 1	Pass;Pressure pad;28758				Monkey Madness II			Y	4		
+2572 9168 1	2382 9168 1	Enter;Hole;28772				Monkey Madness II			Y	6		
+2381 9168 1	2573 9168 1	Climb-up;Rope;28775				Monkey Madness II			Y	9		
+2315 9159 1	2507 9159 1	Climb-up;Rope;28775				Monkey Madness II			Y	5		

@@ -1,0 +1,12 @@
+{
+  "name": "xclient-walker-data",
+  "private": true,
+  "description": "Routes for the Project X web walker. Source-available, all rights reserved: see LICENSE.",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "validate": "node tools/validate.mjs",
+    "test": "node --test tools/validate.test.mjs"
+  }
+}

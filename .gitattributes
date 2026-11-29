@@ -1,0 +1,4 @@
+# Tabs and line endings matter in the data files: keep them exactly as written.
+*.tsv text eol=lf whitespace=-tab-in-indent,-indent-with-non-tab
+*.mjs text eol=lf
+*.md  text eol=lf
