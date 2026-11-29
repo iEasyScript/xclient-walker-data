@@ -29,3 +29,11 @@ test("duplicates and conflicts in a file are found", () => {
   assert.equal(r.lines.length, 1);
   assert.equal(r.issues.length, 2);
 });
+
+test("characters that end a line for the client, and numbers with leading zeros, are refused", () => {
+  for (const ch of ["\u0085", "\u2028", "\u2029"]) {
+    assert.equal(checkLine("transports", DOOR + "\tYes" + ch + "x").ok, false);
+  }
+  assert.equal(checkLine("transports", DOOR.replace("3238", "03238")).ok, false);
+  assert.equal(checkLine("transports", DOOR.replace("38426", "038426")).ok, false);
+});

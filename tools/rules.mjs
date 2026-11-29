@@ -387,9 +387,10 @@ function splitCells(line) {
   while (cells.length > 0 && cells[cells.length - 1] === "") cells.pop();
   return cells;
 }
-var CONTROL = /[\u0000-\u001f\u007f]/;
-var TILE = /^(\d{1,5}) (\d{1,5}) (\d)$/;
-var INT = /^\d{1,10}$/;
+var CONTROL = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/;
+var NUM = "(?:0|[1-9]\\d{0,9})";
+var TILE = /^(0|[1-9]\d{0,4}) (0|[1-9]\d{0,4}) (\d)$/;
+var INT = new RegExp(`^${NUM}$`);
 function intIn(s, min, max) {
   if (!INT.test(s)) return false;
   const n = Number(s);
@@ -428,7 +429,7 @@ function checkSkills(value) {
       seen.add(part);
       continue;
     }
-    const m = /^(\d{1,4}) ([A-Za-z]+)$/.exec(part);
+    const m = /^([1-9]\d{0,3}) ([A-Za-z]+)$/.exec(part);
     if (!m) return `"${part}" in Skills must be "level Skill", like "70 Agility".`;
     const level = Number(m[1]);
     const name = m[2];
@@ -448,16 +449,16 @@ function checkItemIds(column, value) {
   for (const group of value.split(";")) {
     if (!group) return `${column} has an empty group (two ";" in a row, or one at the end).`;
     for (const item of group.split(" ")) {
-      const m = /^(\d{1,10})(?:x(\d{1,10}))?$/.exec(item);
+      const m = new RegExp(`^(${NUM})(?:x(${NUM}))?$`).exec(item);
       if (!m) return `"${item}" in ${column} is not an item id (ids, or "id" + "x" + quantity like "995x100", separated by spaces or ";").`;
       if (Number(m[1]) > LIMITS.maxInt) return `Item id ${m[1]} is too large.`;
-      if (m[2] !== void 0 && (Number(m[2]) < 1 || Number(m[2]) > LIMITS.maxInt)) return `The quantity in "${item}" must be 1 or more.`;
+      if (m[2] !== void 0 && (Number(m[2]) < 2 || Number(m[2]) > LIMITS.maxInt)) return `The quantity in "${item}" must be 2 or more (leave "x1" off).`;
     }
   }
   return null;
 }
 function checkForbidden(value) {
-  if (!/^\d{1,10}(?:[ ;]\d{1,10})*$/.test(value)) return `Forbidden Item IDs must be item ids separated by spaces or ";".`;
+  if (!new RegExp(`^${NUM}(?:[ ;]${NUM})*$`).test(value)) return `Forbidden Item IDs must be item ids separated by spaces or ";".`;
   for (const id of value.split(/[ ;]/)) if (Number(id) > LIMITS.maxInt) return `Item id ${id} is too large.`;
   return null;
 }
@@ -486,7 +487,7 @@ function checkQuests(value, names = QUEST_NAMES) {
 function checkVars(column, value) {
   for (const part of value.split(";")) {
     if (!part) return `${column} has an empty entry (two ";" in a row, or one at the end).`;
-    const m = /^(\d{1,10})([><=&@])(-?\d{1,10})$/.exec(part);
+    const m = new RegExp(`^(${NUM})([><=&@])(-?${NUM})$`).exec(part);
     if (!m) return `"${part}" in ${column} must be id, then one of > < = & @, then a number, like "4070=0".`;
     if (Number(m[1]) > LIMITS.maxInt) return `${column} id ${m[1]} is too large.`;
     const v = Number(m[3]);
@@ -509,7 +510,7 @@ function checkCell(file, column, value) {
     case "Forbidden Item IDs":
       return checkForbidden(value);
     case "Currency": {
-      const m = /^(\d{1,10}) ([A-Za-z]+)$/.exec(value);
+      const m = new RegExp(`^(${NUM}) ([A-Za-z]+)$`).exec(value);
       if (!m || Number(m[1]) > LIMITS.maxInt) return `Currency must be "amount Name", like "200 Coins".`;
       return null;
     }
