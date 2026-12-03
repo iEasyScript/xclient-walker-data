@@ -302,7 +302,8 @@ var walker_quests_default = [
   "Mudfoot's Big Adventure",
   "The Writing's on the Wall",
   "A Shell of a Friend",
-  "The Birds and the Wasps"
+  "The Birds and the Wasps",
+  "The Graveyard"
 ];
 
 // src/lib/walker-tsv.ts
